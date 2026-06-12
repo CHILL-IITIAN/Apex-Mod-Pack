@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project APEX — Competitive Minecraft PvP Modpack</title>
+<style>
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #00D4FF;
+  --primary-dim: rgba(0,212,255,0.15);
+  --secondary: #0066FF;
+  --accent: #00FFB3;
+  --accent-dim: rgba(0,255,179,0.12);
+  --bg: #060a14;
+  --bg-elevated: #0c1120;
+  --bg-card: #0f1628;
+  --bg-card-hover: #141d35;
+  --text: #FFFFFF;
+  --muted: #8899b4;
+  --muted-light: #B5C0D0;
+  --border: rgba(0,212,255,0.07);
+  --border-hover: rgba(0,212,255,0.22);
+  --glow-p: rgba(0,212,255,0.4);
+  --glow-a: rgba(0,255,179,0.35);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button { font-family: var(--font); cursor: pointer; }
+code { font-family: var(--mono); font-size: 0.88em; }
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
+  border-radius: 3px;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 0 2.5rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.5s var(--ease);
+}
+
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(6,10,20,0.6);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.navbar.scrolled::before { opacity: 1; }
+
+.navbar.scrolled {
+  border-bottom-color: transparent;
+}
+
+.nav-logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.nav-logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--bg);
+}
+
+.nav-logo-text {
+  background: linear-gradient(135deg, var(--text) 0%, var(--muted-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.nav-links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  align-items: center;
+}
+
+.nav-links a {
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  border-radius: var(--radius-xs);
+  transition: all 0.3s var(--ease);
+  letter-spacing: 0.3px;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.05);
+}
+
+.nav-cta {
+  margin-left: 8px;
+  padding: 8px 22px !important;
+  background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-radius: var(--radius-xs) !important;
+  font-weight: 600 !important;
+  transition: all 0.3s var(--ease) !important;
+}
+
+.nav-cta:hover {
+  box-shadow: 0 4px 24px var(--glow-p);
+  transform: translateY(-1px);
+}
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 5px;
+  position: relative;
+  z-index: 1;
+}
+
+.nav-toggle span {
+  width: 22px;
+  height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: all 0.3s var(--ease);
+}
+
+/* ============================================
+   SECTION COMMONS
+   ============================================ */
+.section {
+  padding: 120px 2rem;
+  position: relative;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 4.5rem;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  color: var(--primary);
+  margin-bottom: 1.25rem;
+  opacity: 0.9;
+}
+
+.section-label::before, .section-label::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary));
+}
+
+.section-label::after {
+  background: linear-gradient(90deg, var(--primary), transparent);
+}
+
+.section-title {
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  margin-bottom: 1rem;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.section-desc {
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.container { max-width: 1200px; margin: 0 auto; }
+
+/* ============================================
+   HERO
+   ============================================ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 2rem;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* Animated grid floor */
+.hero-grid {
+  position: absolute;
+  bottom: 0;
+  left: -10%;
+  right: -10%;
+  height: 55%;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  transform: perspective(500px) rotateX(55deg);
+  transform-origin: bottom center;
+  mask-image: linear-gradient(to top, rgba(0,0,0,0.5), transparent 80%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.5), transparent 80%);
+  z-index: 0;
+  animation: grid-drift 20s linear infinite;
+}
+
+@keyframes grid-drift {
+  0% { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+/* Gradient orbs */
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+  animation: orb-float 8s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(0,102,255,0.2), transparent 70%);
+  top: -10%;
+  left: -10%;
+  animation-delay: 0s;
+}
+
+.hero-orb-2 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(0,212,255,0.12), transparent 70%);
+  bottom: 10%;
+  right: -5%;
+  animation-delay: -3s;
+}
+
+.hero-orb-3 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(0,255,179,0.08), transparent 70%);
+  top: 40%;
+  left: 50%;
+  animation-delay: -5s;
+}
+
+@keyframes orb-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+/* Bottom gradient fade */
+.hero-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 250px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px 8px 12px;
+  background: rgba(0,212,255,0.06);
+  border: 1px solid rgba(0,212,255,0.15);
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 2.5rem;
+  letter-spacing: 0.5px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s var(--ease) forwards;
+}
+
+.hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse-glow 2s infinite;
+  box-shadow: 0 0 8px var(--glow-a);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--glow-a); }
+  50% { opacity: 0.5; box-shadow: 0 0 2px var(--glow-a); }
+}
+
+.hero-title {
+  font-size: clamp(3.2rem, 9vw, 7rem);
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 0.95;
+  margin-bottom: 1.75rem;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s var(--ease) forwards;
+}
+
+.hero-title-text {
+  background: linear-gradient(135deg, #fff 0%, var(--primary) 40%, var(--accent) 70%, #fff 100%);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: text-shimmer 6s linear infinite;
+}
+
+@keyframes text-shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 300% center; }
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: var(--muted-light);
+  font-weight: 400;
+  margin-bottom: 2.5rem;
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.8;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.55s var(--ease) forwards;
+}
+
+.hero-subtitle span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3.5rem;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.7s var(--ease) forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 36px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: all 0.35s var(--ease);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.6s ease;
+}
+
+.btn-primary:hover::before { left: 100%; }
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 40px var(--glow-p), 0 0 80px rgba(0,212,255,0.12);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 36px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: all 0.35s var(--ease);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  background: rgba(0,212,255,0.06);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,212,255,0.08);
+}
+
+/* Hero pills */
+.hero-pills {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.85s var(--ease) forwards;
+}
+
+.hero-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted-light);
+  transition: all 0.3s var(--ease);
+}
+
+.hero-pill:hover {
+  border-color: var(--border-hover);
+  background: rgba(0,212,255,0.04);
+  transform: translateY(-2px);
+}
+
+.hero-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   OVERVIEW
+   ============================================ */
+.overview-section {
+  background: var(--bg);
+  position: relative;
+}
+
+.overview-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: center;
+}
+
+.overview-text p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.85;
+  margin-bottom: 1.5rem;
+}
+
+.overview-text p strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.overview-quote {
+  margin-top: 2rem;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.04), rgba(0,255,179,0.02));
+  border-left: 2px solid var(--primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+}
+
+.overview-quote::before {
+  content: '\201C';
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 2.5rem;
+  color: var(--primary);
+  opacity: 0.3;
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+
+.overview-quote p {
+  font-size: 0.92rem !important;
+  line-height: 1.8 !important;
+  margin-bottom: 0 !important;
+  padding-left: 8px;
+}
+
+.overview-quote strong {
+  color: var(--primary) !important;
+}
+
+.overview-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.overview-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: all 0.35s var(--ease);
+  cursor: default;
+}
+
+.overview-feature:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+}
+
+.of-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  background: linear-gradient(135deg, var(--primary-dim), rgba(0,102,255,0.12));
+}
+
+.of-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* ============================================
+   FEATURES
+   ============================================ */
+.features-section {
+  background: var(--bg);
+  position: relative;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.feature-card {
+  padding: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.4s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0,212,255,0.06), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.feature-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.feature-card:hover::after { opacity: 1; }
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-hover);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 1px var(--border-hover);
+}
+
+.feature-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+}
+
+.feature-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.feature-icon.perf { background: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(0,102,255,0.12)); }
+.feature-icon.shader { background: linear-gradient(135deg, rgba(138,43,226,0.12), rgba(0,102,255,0.12)); }
+.feature-icon.pvp { background: linear-gradient(135deg, rgba(255,51,102,0.12), rgba(255,102,0,0.12)); }
+.feature-icon.qol { background: linear-gradient(135deg, rgba(0,255,179,0.12), rgba(0,212,255,0.12)); }
+
+.feature-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted-light);
+  font-size: 0.9rem;
+}
+
+.feature-list li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px var(--glow-a);
+}
+
+/* ============================================
+   SHOWCASE
+   ============================================ */
+.showcase-section {
+  background: var(--bg);
+  position: relative;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.showcase-card {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: all 0.45s var(--ease);
+  cursor: pointer;
+  aspect-ratio: 16 / 11;
+}
+
+.showcase-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: var(--border-hover);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 1px var(--border-hover);
+}
+
+.showcase-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.showcase-placeholder.visuals-bg {
+  background: linear-gradient(160deg, #0a1628 0%, #0d1a35 50%, #081020 100%);
+}
+
+.showcase-placeholder.combat-bg {
+  background: linear-gradient(160deg, #1a0a0a 0%, #200d0d 50%, #150808 100%);
+}
+
+.showcase-placeholder.perf-bg {
+  background: linear-gradient(160deg, #0a1a14 0%, #0d2018 50%, #081510 100%);
+}
+
+.showcase-placeholder .ph-inner {
+  text-align: center;
+  z-index: 1;
+}
+
+.showcase-placeholder .ph-icon {
+  font-size: 2.8rem;
+  margin-bottom: 8px;
+  opacity: 0.6;
+}
+
+.showcase-placeholder .ph-text {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 500;
+  opacity: 0.5;
+}
+
+.showcase-card .sc-glow {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.showcase-card:hover .sc-glow { opacity: 1; }
+
+.sc-glow.glow-1 { background: rgba(0,212,255,0.2); top: 20%; left: 30%; }
+.sc-glow.glow-2 { background: rgba(255,51,102,0.15); top: 20%; left: 30%; }
+.sc-glow.glow-3 { background: rgba(0,255,179,0.15); top: 20%; left: 30%; }
+
+.showcase-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6,10,20,0.97) 0%, rgba(6,10,20,0.4) 40%, transparent 70%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px;
+  z-index: 2;
+}
+
+.showcase-overlay h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.showcase-overlay p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.showcase-overlay .sc-tag {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-radius: 100px;
+  background: rgba(0,212,255,0.1);
+  color: var(--primary);
+  border: 1px solid rgba(0,212,255,0.15);
+}
+
+/* ============================================
+   MOD LIST
+   ============================================ */
+.modlist-section {
+  background: var(--bg);
+  position: relative;
+}
+
+.mod-search-wrap {
+  max-width: 480px;
+  margin: 0 auto 3rem;
+  position: relative;
+}
+
+.mod-search {
+  width: 100%;
+  padding: 15px 20px 15px 48px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: var(--font);
+  outline: none;
+  transition: all 0.3s var(--ease);
+}
+
+.mod-search::placeholder { color: rgba(136,153,180,0.5); }
+
+.mod-search:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.08);
+}
+
+.mod-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.mod-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: all 0.35s var(--ease);
+}
+
+.mod-card:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-card-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.mod-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary-dim), rgba(0,102,255,0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+
+.mod-name { font-weight: 600; font-size: 0.88rem; }
+.mod-cat { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+.mod-card.hidden { display: none; }
+
+.mod-count {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* ============================================
+   PERFORMANCE
+   ============================================ */
+.perf-section {
+  background: var(--bg);
+  position: relative;
+}
+
+.perf-grid {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.perf-item {}
+
+.perf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.perf-label { font-weight: 600; font-size: 0.92rem; }
+
+.perf-value {
+  font-weight: 700;
+  font-size: 0.92rem;
+  font-family: var(--mono);
+  color: var(--primary);
+}
+
+.perf-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.perf-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--secondary), var(--primary), var(--accent));
+  width: 0%;
+  transition: width 1.8s var(--ease);
+  position: relative;
+}
+
+.perf-bar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+  border-radius: 0 4px 4px 0;
+}
+
+/* ============================================
+   INSTALLATION
+   ============================================ */
+.install-section {
+  background: var(--bg);
+  position: relative;
+}
+
+.timeline {
+  max-width: 620px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 29px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--primary), var(--secondary), var(--accent));
+  border-radius: 1px;
+  opacity: 0.3;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 44px;
+  position: relative;
+}
+
+.timeline-item:last-child { padding-bottom: 0; }
+
+.timeline-step {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--primary);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  transition: all 0.35s var(--ease);
+}
+
+.timeline-item:hover .timeline-step {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 30px var(--glow-p);
+  transform: scale(1.08);
+}
+
+.timeline-body { padding-top: 14px; }
+
+.timeline-body h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.timeline-body p {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.timeline-body code {
+  background: rgba(0,212,255,0.08);
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+}
+
+/* ============================================
+   DOWNLOAD
+   ============================================ */
+.download-section {
+  background: var(--bg);
+  padding: 120px 2rem;
+  position: relative;
+}
+
+.download-card {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 64px 48px;
+  background: var(--bg-card);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+/* Animated border glow */
+.download-card::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: conic-gradient(from var(--angle, 0deg), var(--primary), var(--accent), var(--secondary), var(--primary));
+  border-radius: 24px;
+  z-index: -1;
+  opacity: 0.5;
+  animation: border-spin 4s linear infinite;
+}
+
+@keyframes border-spin {
+  from { --angle: 0deg; }
+  to { --angle: 360deg; }
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.download-card::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--bg-card);
+  border-radius: 23px;
+  z-index: -1;
+}
+
+.download-card h2 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.5px;
+}
+
+.download-card .dl-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  margin-bottom: 2.5rem;
+  max-width: 450px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+}
+
+.download-chips {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.dl-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted-light);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+}
+
+.dl-chip-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 52px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: all 0.4s var(--ease);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-download:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 48px var(--glow-p), 0 0 100px rgba(0,212,255,0.12);
+}
+
+.btn-download .btn-shine {
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 80%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transition: left 0.7s ease;
+}
+
+.btn-download:hover .btn-shine { left: 120%; }
+
+.download-gh {
+  margin-top: 1.75rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.download-gh a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.download-gh a:hover { color: var(--accent); }
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer {
+  background: #040710;
+  border-top: 1px solid var(--border);
+  padding: 64px 2rem 32px;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.footer-logo {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+.footer-credit {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.footer-credit strong { color: var(--text); font-weight: 600; }
+
+.footer-cols {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.footer-col-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.footer-col-item strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.footer-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+  margin: 0 auto 1.5rem;
+}
+
+.footer-bottom {
+  font-size: 0.76rem;
+  color: rgba(136,153,180,0.35);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1024px) {
+  .overview-grid { gap: 3rem; }
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: rgba(6,10,20,0.98);
+    backdrop-filter: blur(24px);
+    flex-direction: column;
+    padding: 1.5rem 2rem;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-links.open { display: flex; }
+
+  .nav-toggle { display: flex; }
+
+  .section { padding: 80px 1.25rem; }
+
+  .overview-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .features-grid { grid-template-columns: 1fr; }
+  .showcase-grid { grid-template-columns: 1fr; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+  .hero-title { letter-spacing: -1px; }
+  .hero-buttons { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-secondary { width: 100%; max-width: 300px; justify-content: center; }
+
+  .overview-features { grid-template-columns: 1fr; }
+
+  .timeline-item { gap: 16px; }
+  .timeline-step { width: 48px; height: 48px; font-size: 0.95rem; border-radius: 12px; }
+  .timeline-line { left: 23px; }
+
+  .download-card { padding: 40px 24px; }
+
+  .footer-cols { flex-direction: column; align-items: center; }
+}
+
+@media (max-width: 480px) {
+  .navbar { padding: 0 1.25rem; }
+  .section { padding: 64px 1rem; }
+  .overview-features { grid-template-columns: 1fr; }
+  .mod-grid { grid-template-columns: 1fr; }
+  .download-chips { flex-direction: column; align-items: center; }
+  .hero-grid { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">A</div>
+    <span class="nav-logo-text">APEX</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#showcase">Showcase</a></li>
+    <li><a href="#modlist">Mods</a></li>
+    <li><a href="#installation">Install</a></li>
+    <li><a href="https://github.com/CHILL-IITIAN" target="_blank" rel="noopener noreferrer" class="nav-cta">Download</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Minecraft PvP Modpack — Now Available
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-title-text">PROJECT<br>APEX</span>
+    </h1>
+    <p class="hero-subtitle">
+      <span>Competitive PvP.</span> <span>Beautiful visuals.</span> <span>Maximum performance.</span> The modpack that changes everything.
+    </p>
+    <div class="hero-buttons">
+      <a href="https://github.com/CHILL-IITIAN" target="_blank" rel="noopener noreferrer" class="btn-primary">&#11015;&nbsp;&nbsp;DOWNLOAD MODPACK</a>
+      <a href="#features" class="btn-secondary">&#9654;&nbsp;&nbsp;VIEW FEATURES</a>
+    </div>
+    <div class="hero-pills">
+      <div class="hero-pill"><span class="hero-pill-dot"></span> 60 FPS Optimized</div>
+      <div class="hero-pill"><span class="hero-pill-dot"></span> Shader Support</div>
+      <div class="hero-pill"><span class="hero-pill-dot"></span> PvP Focused</div>
+      <div class="hero-pill"><span class="hero-pill-dot"></span> Fabric Based</div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="section overview-section" id="overview">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Overview</div>
+      <h2 class="section-title">Built for Battle</h2>
+      <p class="section-desc">Handcrafted for competitive players who refuse to compromise.</p>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-text reveal">
+        <p>
+          Project APEX was designed from the ground up for <strong>competitive players</strong> who demand the best. Every mod was selected intentionally — no bloat, no unnecessary content.
+        </p>
+        <p>
+          We focused on what matters: <strong>performance</strong>, <strong>combat clarity</strong>, and <strong>visual fidelity</strong>. The result is a modpack that feels like a completely different game while staying true to vanilla Minecraft's soul.
+        </p>
+        <div class="overview-quote">
+          <p><strong>Every mod was selected intentionally.</strong> No bloat. No unnecessary content. Only performance, combat and quality.</p>
+        </div>
+      </div>
+      <div class="overview-features reveal">
+        <div class="overview-feature"><div class="of-icon">&#9876;</div><div class="of-text">Smooth PvP</div></div>
+        <div class="overview-feature"><div class="of-icon">&#10024;</div><div class="of-text">Stunning Visuals</div></div>
+        <div class="overview-feature"><div class="of-icon">&#10052;</div><div class="of-text">Low Temperatures</div></div>
+        <div class="overview-feature"><div class="of-icon">&#9889;</div><div class="of-text">High FPS</div></div>
+        <div class="overview-feature"><div class="of-icon">&#9881;</div><div class="of-text">Quality of Life</div></div>
+        <div class="overview-feature"><div class="of-icon">&#128640;</div><div class="of-text">Zero Bloat</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section features-section" id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-desc">Four pillars that make Project APEX the definitive PvP modpack.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-header">
+          <div class="feature-icon perf">&#9889;</div>
+          <h3>HIGH PERFORMANCE</h3>
+        </div>
+        <ul class="feature-list">
+          <li>Sodium</li>
+          <li>Fabric Optimization</li>
+          <li>FPS Stability</li>
+          <li>Reduced Input Delay</li>
+        </ul>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-header">
+          <div class="feature-icon shader">&#127752;</div>
+          <h3>SHADER READY</h3>
+        </div>
+        <ul class="feature-list">
+          <li>Iris</li>
+          <li>BSL Shader Support</li>
+          <li>Cinematic Lighting</li>
+          <li>Beautiful Water</li>
+        </ul>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-header">
+          <div class="feature-icon pvp">&#9876;</div>
+          <h3>PVP ENHANCED</h3>
+        </div>
+        <ul class="feature-list">
+          <li>Hitbox Visualization</li>
+          <li>Crosshair Improvements</li>
+          <li>Better Combat Awareness</li>
+          <li>Status Effect Timers</li>
+        </ul>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-header">
+          <div class="feature-icon qol">&#128736;</div>
+          <h3>QUALITY OF LIFE</h3>
+        </div>
+        <ul class="feature-list">
+          <li>AppleSkin</li>
+          <li>Jade</li>
+          <li>Zoomify</li>
+          <li>Shulker Tooltips</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="section showcase-section" id="showcase">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Showcase</div>
+      <h2 class="section-title">See It In Action</h2>
+      <p class="section-desc">Visuals, combat, and performance — captured in-game.</p>
+    </div>
+    <div class="showcase-grid reveal">
+      <div class="showcase-card">
+        <div class="sc-glow glow-1"></div>
+        <div class="showcase-placeholder visuals-bg">
+          <div class="ph-inner">
+            <div class="ph-icon">&#127752;</div>
+            <div class="ph-text">Replace with screenshot</div>
+          </div>
+        </div>
+        <div class="showcase-overlay">
+          <h4>Visuals</h4>
+          <p>BSL Shaders with Iris — stunning lighting and water reflections</p>
+          <span class="sc-tag">Shader Preview</span>
+        </div>
+      </div>
+      <div class="showcase-card">
+        <div class="sc-glow glow-2"></div>
+        <div class="showcase-placeholder combat-bg">
+          <div class="ph-inner">
+            <div class="ph-icon">&#9876;</div>
+            <div class="ph-text">Replace with screenshot</div>
+          </div>
+        </div>
+        <div class="showcase-overlay">
+          <h4>Combat</h4>
+          <p>Enhanced hitboxes and crosshair for competitive play</p>
+          <span class="sc-tag">PvP Preview</span>
+        </div>
+      </div>
+      <div class="showcase-card">
+        <div class="sc-glow glow-3"></div>
+        <div class="showcase-placeholder perf-bg">
+          <div class="ph-inner">
+            <div class="ph-icon">&#9889;</div>
+            <div class="ph-text">Replace with screenshot</div>
+          </div>
+        </div>
+        <div class="showcase-overlay">
+          <h4>Performance</h4>
+          <p>Rock-solid 60+ FPS even on integrated graphics</p>
+          <span class="sc-tag">FPS Preview</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOD LIST -->
+<section class="section modlist-section" id="modlist">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Mod List</div>
+      <h2 class="section-title">Every Mod Included</h2>
+      <p class="section-desc">Hand-picked — zero filler.</p>
+    </div>
+    <div class="mod-search-wrap reveal">
+      <span class="mod-search-icon">&#128269;</span>
+      <input type="text" class="mod-search" id="modSearch" placeholder="Search mods..." autocomplete="off">
+    </div>
+    <div class="mod-grid reveal" id="modGrid"></div>
+    <div class="mod-count reveal" id="modCount"></div>
+  </div>
+</section>
+
+<!-- PERFORMANCE -->
+<section class="section perf-section" id="performance">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Performance</div>
+      <h2 class="section-title">Numbers That Matter</h2>
+      <p class="section-desc">Real benchmarks, real results.</p>
+    </div>
+    <div class="perf-grid reveal" id="perfGrid">
+      <div class="perf-item" data-value="95">
+        <div class="perf-header"><span class="perf-label">FPS Stability</span><span class="perf-value">95%</span></div>
+        <div class="perf-bar-track"><div class="perf-bar"></div></div>
+      </div>
+      <div class="perf-item" data-value="98">
+        <div class="perf-header"><span class="perf-label">PvP Readability</span><span class="perf-value">98%</span></div>
+        <div class="perf-bar-track"><div class="perf-bar"></div></div>
+      </div>
+      <div class="perf-item" data-value="92">
+        <div class="perf-header"><span class="perf-label">Visual Quality</span><span class="perf-value">92%</span></div>
+        <div class="perf-bar-track"><div class="perf-bar"></div></div>
+      </div>
+      <div class="perf-item" data-value="97">
+        <div class="perf-header"><span class="perf-label">Optimization</span><span class="perf-value">97%</span></div>
+        <div class="perf-bar-track"><div class="perf-bar"></div></div>
+      </div>
+      <div class="perf-item" data-value="90">
+        <div class="perf-header"><span class="perf-label">Laptop Friendly</span><span class="perf-value">90%</span></div>
+        <div class="perf-bar-track"><div class="perf-bar"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALLATION -->
+<section class="section install-section" id="installation">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">Installation</div>
+      <h2 class="section-title">Get Started in 5 Steps</h2>
+      <p class="section-desc">Quick and painless setup.</p>
+    </div>
+    <div class="timeline reveal">
+      <div class="timeline-line"></div>
+      <div class="timeline-item">
+        <div class="timeline-step">1</div>
+        <div class="timeline-body">
+          <h4>Install Fabric Loader</h4>
+          <p>Download and install Fabric Loader for Minecraft from the official website.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-step">2</div>
+        <div class="timeline-body">
+          <h4>Download Modpack</h4>
+          <p>Grab the latest release of Project APEX from <a href="https://github.com/CHILL-IITIAN" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;text-underline-offset:3px;">GitHub</a>.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-step">3</div>
+        <div class="timeline-body">
+          <h4>Move Mods into Mods Folder</h4>
+          <p>Place all mod files into your <code>.minecraft/mods</code> folder.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-step">4</div>
+        <div class="timeline-body">
+          <h4>Launch Minecraft</h4>
+          <p>Open the Minecraft launcher, select your Fabric profile, and hit play.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-step">5</div>
+        <div class="timeline-body">
+          <h4>Enjoy</h4>
+          <p>Jump into your favourite server and dominate the battlefield.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="section download-section" id="download">
+  <div class="container">
+    <div class="download-card reveal">
+      <h2>Ready to Dominate?</h2>
+      <p class="dl-sub">Download Project APEX and experience Minecraft PvP the way it was meant to be played.</p>
+      <div class="download-chips">
+        <div class="dl-chip"><span class="dl-chip-dot"></span> Version 1.0</div>
+        <div class="dl-chip"><span class="dl-chip-dot"></span> Minecraft Compatible</div>
+        <div class="dl-chip"><span class="dl-chip-dot"></span> Fabric Compatible</div>
+      </div>
+      <a href="https://github.com/CHILL-IITIAN" target="_blank" rel="noopener noreferrer" class="btn-download">
+        <span class="btn-shine"></span>
+        &#11015;&nbsp;&nbsp;DOWNLOAD NOW
+      </a>
+      <p class="download-gh">Also available on <a href="https://github.com/CHILL-IITIAN" target="_blank" rel="noopener noreferrer">GitHub Releases</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">PROJECT APEX</div>
+    <p class="footer-credit">Built by <strong>Ansh</strong></p>
+    <div class="footer-divider"></div>
+    <div class="footer-cols">
+      <div class="footer-col-item">&#9889; <strong>Maximum Performance</strong></div>
+      <div class="footer-col-item">&#128065; <strong>Maximum Clarity</strong></div>
+      <div class="footer-col-item">&#127918; <strong>Maximum Control</strong></div>
+    </div>
+    <div class="footer-bottom">&copy; 2025 Project APEX. Not affiliated with Mojang Studios.</div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ========================================
+     HERO PARTICLES
+     ======================================== */
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouseX = -9999, mouseY = -9999;
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
+    canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
+    ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+  }
+
+  function createParticles() {
+    particles = [];
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
+    const count = Math.min(Math.floor((w * h) / 7000), 150);
+    const colors = ['0,212,255', '0,102,255', '0,255,179'];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        size: Math.random() * 1.8 + 0.4,
+        opacity: Math.random() * 0.4 + 0.1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        baseOpacity: 0
+      });
+    }
+  }
+
+  function drawParticles() {
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + p.color + ',' + p.opacity + ')';
+      ctx.fill();
+
+      // Connections
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dx = p.x - p2.x;
+        const dy = p.y - p2.y;
+        const dist = dx * dx + dy * dy;
+        if (dist < 14400) { // 120^2
+          const d = Math.sqrt(dist);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = 'rgba(0,212,255,' + (0.05 * (1 - d / 120)) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+
+      // Mouse attraction
+      const mdx = mouseX - p.x;
+      const mdy = mouseY - p.y;
+      const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+      if (mDist < 180 && mDist > 0) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(mouseX, mouseY);
+        ctx.strokeStyle = 'rgba(0,255,179,' + (0.07 * (1 - mDist / 180)) + ')';
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+
+        // Gentle attraction
+        p.vx += (mdx / mDist) * 0.008;
+        p.vy += (mdy / mDist) * 0.008;
+      }
+
+      // Dampen velocity
+      p.vx *= 0.999;
+      p.vy *= 0.999;
+    }
+
+    requestAnimationFrame(drawParticles);
+  }
+
+  window.addEventListener('resize', function() {
+    resizeCanvas();
+    createParticles();
+  });
+
+  document.querySelector('.hero').addEventListener('mousemove', function(e) {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+  });
+
+  document.querySelector('.hero').addEventListener('mouseleave', function() {
+    mouseX = -9999;
+    mouseY = -9999;
+  });
+
+  resizeCanvas();
+  createParticles();
+  drawParticles();
+
+  /* ========================================
+     NAVBAR SCROLL
+     ======================================== */
+  const navbar = document.getElementById('navbar');
+  let lastScroll = 0;
+
+  window.addEventListener('scroll', function() {
+    const st = window.scrollY;
+    if (st > 60) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+    lastScroll = st;
+  }, { passive: true });
+
+  /* ========================================
+     MOBILE NAV
+     ======================================== */
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+
+  navToggle.addEventListener('click', function() {
+    navLinks.classList.toggle('open');
+  });
+
+  navLinks.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function() {
+      navLinks.classList.remove('open');
+    });
+  });
+
+  /* ========================================
+     SCROLL REVEAL
+     ======================================== */
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  revealEls.forEach(function(el) { revealObserver.observe(el); });
+
+  /* ========================================
+     FEATURE CARD MOUSE GLOW
+     ======================================== */
+  document.querySelectorAll('.feature-card').forEach(function(card) {
+    card.addEventListener('mousemove', function(e) {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--mx', x + '%');
+      card.style.setProperty('--my', y + '%');
+    });
+  });
+
+  /* ========================================
+     PERFORMANCE BARS
+     ======================================== */
+  const perfItems = document.querySelectorAll('.perf-item');
+  const perfObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        const val = entry.target.getAttribute('data-value');
+        const bar = entry.target.querySelector('.perf-bar');
+        setTimeout(function() {
+          bar.style.width = val + '%';
+        }, 200);
+        perfObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  perfItems.forEach(function(item) { perfObserver.observe(item); });
+
+  /* ========================================
+     MOD LIST
+     ======================================== */
+  const mods = [
+    { name: 'Sodium', cat: 'Performance' },
+    { name: 'Iris', cat: 'Shaders' },
+    { name: 'Mod Menu', cat: 'Utility' },
+    { name: 'AppleSkin', cat: 'Quality of Life' },
+    { name: 'Jade', cat: 'Quality of Life' },
+    { name: 'Zoomify', cat: 'Utility' },
+    { name: 'Crosshair Addons', cat: 'PvP' },
+    { name: 'Status Effect Timer', cat: 'PvP' },
+    { name: 'Armor HUD', cat: 'PvP' },
+    { name: 'Combat Hitbox', cat: 'PvP' },
+    { name: 'Natural Motion Blur', cat: 'Visuals' },
+    { name: 'Shulker Box Tooltip', cat: 'Quality of Life' },
+    { name: 'Elytra Pitch', cat: 'Utility' },
+    { name: 'Optimal Aim', cat: 'PvP' },
+    { name: 'BactroMod', cat: 'Performance' },
+    { name: 'Marlow Crystal Optimizer', cat: 'Performance' }
+  ];
+
+  const modGrid = document.getElementById('modGrid');
+  const modCount = document.getElementById('modCount');
+  const modSearch = document.getElementById('modSearch');
+
+  function renderMods(filter) {
+    modGrid.innerHTML = '';
+    const f = filter.toLowerCase();
+    const filtered = mods.filter(function(m) {
+      return m.name.toLowerCase().indexOf(f) !== -1 || m.cat.toLowerCase().indexOf(f) !== -1;
+    });
+
+    filtered.forEach(function(m) {
+      const card = document.createElement('div');
+      card.className = 'mod-card';
+      card.innerHTML =
+        '<div class="mod-icon-wrap">&#128230;</div>' +
+        '<div><div class="mod-name">' + m.name + '</div><div class="mod-cat">' + m.cat + '</div></div>';
+      modGrid.appendChild(card);
+    });
+
+    modCount.textContent = 'Showing ' + filtered.length + ' of ' + mods.length + ' mods';
+  }
+
+  renderMods('');
+  modSearch.addEventListener('input', function() { renderMods(this.value); });
+
+})();
+</script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
